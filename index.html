@@ -26,11 +26,11 @@
         }
         .container {
             width: 100%;
-            max-width: 900px;
+            max-width: 950px;
         }
         header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
         h1 { color: var(--accent); margin-bottom: 5px; }
         .search-box {
@@ -42,22 +42,22 @@
             background-color: var(--card-bg);
             color: var(--text-main);
             box-sizing: border-box;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .tabs {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 20px;
         }
         .tab-btn {
-            padding: 10px 18px;
+            padding: 8px 14px;
             border: 1px solid var(--border);
             background-color: var(--card-bg);
             color: var(--text-main);
             border-radius: 6px;
             cursor: pointer;
-            font-size: 15px;
+            font-size: 14px;
             transition: 0.2s;
         }
         .tab-btn:hover { background-color: #2c2c2c; }
@@ -70,13 +70,13 @@
         .cmd-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
         .cmd-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 15px 20px;
+            padding: 14px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -86,7 +86,7 @@
         .cmd-info { flex: 1; min-width: 250px; }
         .cmd-code {
             font-family: 'Consolas', monospace;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: bold;
             color: #81c784;
             background: #141414;
@@ -126,13 +126,17 @@
         <p style="color: var(--text-muted);">點擊指令右側按鈕即可快速複製，手機與電腦皆可瀏覽</p>
     </header>
 
-    <input type="text" id="searchInput" class="search-box" placeholder="搜尋指令或功能說明（例如：傳送、商店、簽到...）">
+    <input type="text" id="searchInput" class="search-box" placeholder="搜尋指令或功能說明（例如：傳送、兌換、領地、點卷...）">
 
     <div class="tabs" id="categoryTabs">
         <button class="tab-btn active" data-cat="全部">全部指令</button>
         <button class="tab-btn" data-cat="玩家基礎指令">玩家基礎指令</button>
         <button class="tab-btn" data-cat="會員基礎指令">會員基礎指令</button>
-        <button class="tab-btn" data-cat="商店類指令">商店類指令</button>
+        <button class="tab-btn" data-cat="領地傳送類">領地傳送類</button>
+        <button class="tab-btn" data-cat="領地設置指令類">領地設置指令類</button>
+        <button class="tab-btn" data-cat="道具兌換商店類">道具兌換商店類</button>
+        <button class="tab-btn" data-cat="商店類">商店類</button>
+        <button class="tab-btn" data-cat="經濟指令類">經濟指令類</button>
         <button class="tab-btn" data-cat="雜項類">雜項類</button>
     </div>
 
@@ -140,11 +144,11 @@
 </div>
 
 <script>
-    // 👇 在這裡自由新增、修改或刪除你的伺服器指令 👇
     const commandsData = [
         // 玩家基礎指令
         { category: "玩家基礎指令", cmd: "/getmenu", desc: "開啟伺服器主選單（基岩版與 Java 版通用）" },
         { category: "玩家基礎指令", cmd: "/spawn", desc: "傳送回到伺服器重生點大廳" },
+        { category: "玩家基礎指令", cmd: "/back", desc: "返回上一個傳送點" },
         { category: "玩家基礎指令", cmd: "/sethome [名稱]", desc: "在腳下設定一個家的傳送點" },
         { category: "玩家基礎指令", cmd: "/home [名稱]", desc: "傳送回到已設定的家" },
         { category: "玩家基礎指令", cmd: "/tpa [玩家ID]", desc: "請求傳送到指定玩家身邊" },
@@ -156,19 +160,59 @@
         { category: "會員基礎指令", cmd: "/hat", desc: "【VIP專屬】將手上拿的方塊或物品戴在頭上" },
         { category: "會員基礎指令", cmd: "/ec", desc: "【VIP專屬】隨時隨地開啟隨身終界箱" },
         { category: "會員基礎指令", cmd: "/craft", desc: "【VIP專屬】隨時隨地開啟隨身工作台" },
-        { category: "會員基礎指令", cmd: "/back", desc: "【VIP專屬】返回上一次死亡或傳送前的位置" },
+        { category: "會員基礎指令", cmd: "/anvil", desc: "【VIP專屬】隨時隨地開啟隨身鐵砧" },
+        { category: "會員基礎指令", cmd: "/smithingtable", desc: "【VIP專屬】隨時隨地開啟隨身鍛造台" },
 
-        // 商店類指令
-        { category: "商店類指令", cmd: "/shop", desc: "開啟伺服器系統商店購買與販售物資" },
-        { category: "商店類指令", cmd: "/ah", desc: "開啟玩家全球拍賣場介面" },
-        { category: "商店類指令", cmd: "/ah sell [價格]", desc: "將手上的物品上架到全球拍賣場販售" },
-        { category: "商店類指令", cmd: "/money", desc: "查詢自己目前擁有的金幣餘額" },
-        { category: "商店類指令", cmd: "/pay [玩家ID] [金額]", desc: "轉帳金幣給其他在線玩家" },
+        // 領地傳送類
+        { category: "領地傳送類", cmd: "/res tp vippve", desc: "傳送至會員賺錢副本" },
+        { category: "領地傳送類", cmd: "/res tp playpve", desc: "傳送至玩家賺錢副本" },
+        { category: "領地傳送類", cmd: "/res tp PVEVP", desc: "傳送至邪王堡副本" },
+        { category: "領地傳送類", cmd: "/res tp REDPVE", desc: "傳送至服主 Boss 房" },
+        { category: "領地傳送類", cmd: "/res tp redpve01", desc: "傳送至昇華 Boss 房" },
+        { category: "領地傳送類", cmd: "/res tp gupvp", desc: "傳送至公會戰活動場地" },
+        { category: "領地傳送類", cmd: "/res tp Christmas", desc: "傳送至聖誕活動場地" },
+
+        // 領地設置指令類
+        { category: "領地設置指令類", cmd: "/res", desc: "顯示領地類別指令大全" },
+        { category: "領地設置指令類", cmd: "/res create [領地名稱]", desc: "建立新領地（領地名稱只能使用英文或數字）" },
+        { category: "領地設置指令類", cmd: "/res set", desc: "設置整個領地的母權限（需要站在領地內才能使用）" },
+        { category: "領地設置指令類", cmd: "/res pset [玩家ID]", desc: "單獨給該玩家設置領地子權限" },
+        { category: "領地設置指令類", cmd: "/res padd [玩家ID]", desc: "單獨給該玩家一次性領地基礎子權限" },
+
+        // 道具兌換商店類
+        { category: "道具兌換商店類", cmd: "/fzr open 雜貨舖", desc: "開啟雜貨舖兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 寶石兌換", desc: "開啟寶石兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 強化兌換", desc: "開啟強化材料兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 昇華兌換", desc: "開啟昇華材料兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 武器兌換", desc: "開啟武器兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 會員兌換", desc: "開啟會員兌換介面（一）" },
+        { category: "道具兌換商店類", cmd: "/fzr open 會員兌換2", desc: "開啟會員兌換介面（二）" },
+        { category: "道具兌換商店類", cmd: "/fzr open 會員兌換3", desc: "開啟會員兌換介面（三）" },
+        { category: "道具兌換商店類", cmd: "/fzr open 新版會員兌換", desc: "開啟新版會員兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 聖誕節兌換", desc: "開啟聖誕節活動兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 萬聖節兌換", desc: "開啟萬聖節活動兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 春節兌換", desc: "開啟春節活動兌換介面" },
+        { category: "道具兌換商店類", cmd: "/fzr open 中秋兌換", desc: "開啟中秋節活動兌換介面" },
+
+        // 商店類
+        { category: "商店類", cmd: "/shop", desc: "開啟伺服器系統商店購買與販售物資" },
+        { category: "商店類", cmd: "/yunshop mall", desc: "開啟禮包商城" },
+        { category: "商店類", cmd: "/plt shop", desc: "開啟稱號商店" },
+        { category: "商店類", cmd: "/plt open", desc: "開啟稱號倉庫" },
+
+        // 經濟指令類
+        { category: "經濟指令類", cmd: "/sw gui", desc: "開啟介面提取自己持有的【金幣 / 點卷 / 經驗】" },
+        { category: "經濟指令類", cmd: "/vault", desc: "開啟銀行系統" },
+        { category: "經濟指令類", cmd: "/vault bank top", desc: "查看銀行存款排行榜" },
+        { category: "經濟指令類", cmd: "/money", desc: "查詢自己目前擁有的金幣餘額" },
+        { category: "經濟指令類", cmd: "/baltop", desc: "查看伺服器土豪金幣排行榜" },
+        { category: "經濟指令類", cmd: "/p lead", desc: "查看點卷排行榜" },
+        { category: "經濟指令類", cmd: "/pay [玩家ID] [金額]", desc: "轉帳指定金額的金幣給其他玩家（例：/pay ID 10）" },
+        { category: "經濟指令類", cmd: "/p pay [玩家ID] [數量]", desc: "轉帳指定數量的點卷給其他玩家（例：/p pay ID 10）" },
 
         // 雜項類
         { category: "雜項類", cmd: "/sit", desc: "原地坐下休息（也可直接對著階梯或半磚空手右鍵）" },
         { category: "雜項類", cmd: "/lay", desc: "原地躺下" },
-        { category: "雜項類", cmd: "/msg [玩家ID] [內容]", desc: "發送私人訊息給指定玩家" },
         { category: "雜項類", cmd: "/ignore [玩家ID]", desc: "屏蔽特定玩家的聊天與私訊內容" },
         { category: "雜項類", cmd: "/discord", desc: "取得伺服器官方 Discord 邀請連結" }
     ];
@@ -196,16 +240,37 @@
         filtered.forEach(item => {
             const card = document.createElement('div');
             card.className = 'cmd-card';
-            card.innerHTML = `
-                <div class="cmd-info">
-                    <div>
-                        <span class="cmd-code">${item.cmd}</span>
-                        <span class="cmd-badge">${item.category}</span>
-                    </div>
-                    <p class="cmd-desc">${item.desc}</p>
-                </div>
-                <button class="copy-btn" onclick="copyText('${item.cmd.split(' ')[0]}', this)">複製指令</button>
-            `;
+            const cleanCmd = item.cmd.replace(/\s*\[.*?\]/g, '').trim();
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'cmd-info';
+
+            const topRow = document.createElement('div');
+            const codeSpan = document.createElement('span');
+            codeSpan.className = 'cmd-code';
+            codeSpan.textContent = item.cmd;
+
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'cmd-badge';
+            badgeSpan.textContent = item.category;
+
+            topRow.appendChild(codeSpan);
+            topRow.appendChild(badgeSpan);
+
+            const descP = document.createElement('p');
+            descP.className = 'cmd-desc';
+            descP.textContent = item.desc;
+
+            infoDiv.appendChild(topRow);
+            infoDiv.appendChild(descP);
+
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.textContent = '複製指令';
+            copyBtn.onclick = function() { copyText(cleanCmd, copyBtn); };
+
+            card.appendChild(infoDiv);
+            card.appendChild(copyBtn);
             cmdListEl.appendChild(card);
         });
     }
