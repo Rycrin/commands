@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伺服器指令表</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent: #4caf50;
+            --accent-hover: #45a049;
+            --border: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 { color: var(--accent); margin-bottom: 5px; }
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            border: 1px solid var(--border);
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        .tab-btn:hover { background-color: #2c2c2c; }
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            font-weight: bold;
+        }
+        .cmd-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .cmd-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .cmd-info { flex: 1; min-width: 250px; }
+        .cmd-code {
+            font-family: 'Consolas', monospace;
+            font-size: 17px;
+            font-weight: bold;
+            color: #81c784;
+            background: #141414;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .cmd-badge {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #333;
+            color: #ccc;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .cmd-desc { color: var(--text-muted); font-size: 14px; margin: 0; }
+        .copy-btn {
+            background-color: #2c2c2c;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .copy-btn:hover { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>伺服器指令查詢手冊</h1>
+        <p style="color: var(--text-muted);">點擊指令右側按鈕即可快速複製，手機與電腦皆可瀏覽</p>
+    </header>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="搜尋指令或功能說明（例如：傳送、商店、簽到...）">
+
+    <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="全部">全部指令</button>
+        <button class="tab-btn" data-cat="玩家基礎指令">玩家基礎指令</button>
+        <button class="tab-btn" data-cat="會員基礎指令">會員基礎指令</button>
+        <button class="tab-btn" data-cat="商店類指令">商店類指令</button>
+        <button class="tab-btn" data-cat="雜項類">雜項類</button>
+    </div>
+
+    <div class="cmd-list" id="cmdList"></div>
+</div>
+
+<script>
+    // 👇 在這裡自由新增、修改或刪除你的伺服器指令 👇
+    const commandsData = [
+        // 玩家基礎指令
+        { category: "玩家基礎指令", cmd: "/getmenu", desc: "開啟伺服器主選單（基岩版與 Java 版通用）" },
+        { category: "玩家基礎指令", cmd: "/spawn", desc: "傳送回到伺服器重生點大廳" },
+        { category: "玩家基礎指令", cmd: "/sethome [名稱]", desc: "在腳下設定一個家的傳送點" },
+        { category: "玩家基礎指令", cmd: "/home [名稱]", desc: "傳送回到已設定的家" },
+        { category: "玩家基礎指令", cmd: "/tpa [玩家ID]", desc: "請求傳送到指定玩家身邊" },
+        { category: "玩家基礎指令", cmd: "/tpaccept", desc: "接受其他玩家的傳送請求" },
+        { category: "玩家基礎指令", cmd: "/signin", desc: "開啟每日簽到介面領取獎勵" },
+
+        // 會員基礎指令
+        { category: "會員基礎指令", cmd: "/fly", desc: "【VIP專屬】開啟或關閉自由飛行模式" },
+        { category: "會員基礎指令", cmd: "/hat", desc: "【VIP專屬】將手上拿的方塊或物品戴在頭上" },
+        { category: "會員基礎指令", cmd: "/ec", desc: "【VIP專屬】隨時隨地開啟隨身終界箱" },
+        { category: "會員基礎指令", cmd: "/craft", desc: "【VIP專屬】隨時隨地開啟隨身工作台" },
+        { category: "會員基礎指令", cmd: "/back", desc: "【VIP專屬】返回上一次死亡或傳送前的位置" },
+
+        // 商店類指令
+        { category: "商店類指令", cmd: "/shop", desc: "開啟伺服器系統商店購買與販售物資" },
+        { category: "商店類指令", cmd: "/ah", desc: "開啟玩家全球拍賣場介面" },
+        { category: "商店類指令", cmd: "/ah sell [價格]", desc: "將手上的物品上架到全球拍賣場販售" },
+        { category: "商店類指令", cmd: "/money", desc: "查詢自己目前擁有的金幣餘額" },
+        { category: "商店類指令", cmd: "/pay [玩家ID] [金額]", desc: "轉帳金幣給其他在線玩家" },
+
+        // 雜項類
+        { category: "雜項類", cmd: "/sit", desc: "原地坐下休息（也可直接對著階梯或半磚空手右鍵）" },
+        { category: "雜項類", cmd: "/lay", desc: "原地躺下" },
+        { category: "雜項類", cmd: "/msg [玩家ID] [內容]", desc: "發送私人訊息給指定玩家" },
+        { category: "雜項類", cmd: "/ignore [玩家ID]", desc: "屏蔽特定玩家的聊天與私訊內容" },
+        { category: "雜項類", cmd: "/discord", desc: "取得伺服器官方 Discord 邀請連結" }
+    ];
+
+    const cmdListEl = document.getElementById('cmdList');
+    const searchInput = document.getElementById('searchInput');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    let currentCategory = '全部';
+
+    function renderCommands() {
+        const keyword = searchInput.value.toLowerCase().trim();
+        cmdListEl.innerHTML = '';
+
+        const filtered = commandsData.filter(item => {
+            const matchCat = currentCategory === '全部' || item.category === currentCategory;
+            const matchText = item.cmd.toLowerCase().includes(keyword) || item.desc.toLowerCase().includes(keyword);
+            return matchCat && matchText;
+        });
+
+        if (filtered.length === 0) {
+            cmdListEl.innerHTML = '<p style="text-align:center; color:#888; padding: 20px;">找不到符合條件的指令</p>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'cmd-card';
+            card.innerHTML = `
+                <div class="cmd-info">
+                    <div>
+                        <span class="cmd-code">${item.cmd}</span>
+                        <span class="cmd-badge">${item.category}</span>
+                    </div>
+                    <p class="cmd-desc">${item.desc}</p>
+                </div>
+                <button class="copy-btn" onclick="copyText('${item.cmd.split(' ')[0]}', this)">複製指令</button>
+            `;
+            cmdListEl.appendChild(card);
+        });
+    }
+
+    function copyText(text, btn) {
+        navigator.clipboard.writeText(text).then(() => {
+            const originalText = btn.innerText;
+            btn.innerText = '已複製！';
+            btn.style.backgroundColor = '#4caf50';
+            btn.style.color = '#fff';
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = '';
+                btn.style.color = '';
+            }, 1500);
+        });
+    }
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = btn.getAttribute('data-cat');
+            renderCommands();
+        });
+    });
+
+    searchInput.addEventListener('input', renderCommands);
+    renderCommands();
+</script>
+
+</body>
+</html>
